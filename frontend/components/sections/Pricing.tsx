@@ -10,7 +10,7 @@ const PLANS: PricingPlan[] = [
     price: "R$ 0",
     period: "/mês",
     highlight: false,
-    features: ["Até 10 looks por mês", "IA básica para imagem", "Links de compra integrados"],
+    features: ["Quantos looks quiser", "IA básica para imagem", "Links de compra integrados"],
     cta: "Começar grátis",
   },
   {
