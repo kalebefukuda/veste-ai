@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pôster VesteAí</title>
+<style>
+  @page { size: 841mm 1189mm; margin: 0; }
+  :root {
+    --vermelho: #C00000;
+    --azul: #000099;
+    --texto: #111;
+    --suave: #555;
+    --linha: #d9d9d9;
+    --fundo-bloco: #f6f6f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 841mm; height: 1189mm; background: #fff; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--texto);
+    font-size: 30pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header {
+    height: 150mm;
+    display: grid;
+    grid-template-columns: 215mm 1fr;
+    align-items: center;
+    padding: 0 30mm 0 26mm;
+  }
+  header img { width: 205mm; height: auto; }
+  .identificacao { text-align: center; }
+  .identificacao h1 {
+    color: var(--vermelho);
+    font-size: 118pt;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -1pt;
+  }
+  .identificacao .subtitulo {
+    margin-top: 5mm;
+    font-size: 40pt;
+    font-weight: 700;
+    color: var(--texto);
+  }
+  .identificacao .autor { margin-top: 7mm; font-size: 40pt; font-weight: 700; font-style: italic; }
+  .identificacao .email { font-size: 32pt; font-weight: 700; font-style: italic; color: var(--azul); }
+  .identificacao .curso { font-size: 28pt; font-weight: 700; font-style: italic; color: var(--vermelho); }
+
+  .faixa { height: 9mm; background: var(--vermelho); }
+  .faixa.rodape { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 26mm;
+    padding: 14mm 30mm 0;
+  }
+  section { margin-bottom: 11mm; }
+  h2 {
+    color: var(--vermelho);
+    font-size: 58pt;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6mm;
+    letter-spacing: 0.5pt;
+  }
+  p { text-align: justify; hyphens: auto; }
+  p + p, p + ul, ul + p { margin-top: 4mm; }
+  strong { font-weight: 700; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 9mm; margin-top: 2.5mm; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: 0.5em;
+    width: 3.6mm; height: 3.6mm; background: var(--vermelho); border-radius: 50%;
+  }
+
+  figure { margin: 7mm 0 5mm; }
+  figcaption { text-align: center; font-size: 24pt; color: var(--suave); margin-bottom: 4mm; }
+  figure svg, figure img { display: block; width: 100%; height: auto; }
+  .tela img { border: 1.2mm solid var(--linha); border-radius: 4mm; }
+
+  .numeros {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 2mm 0 6mm;
+  }
+  .numero {
+    background: var(--fundo-bloco); border-top: 2.5mm solid var(--vermelho);
+    padding: 5mm 4mm 4mm; text-align: center;
+  }
+  .numero b { display: block; font-size: 66pt; line-height: 1; color: var(--vermelho); }
+  .numero span { display: block; margin-top: 2.5mm; font-size: 23pt; line-height: 1.2; color: var(--texto); }
+
+  .qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 2mm; }
+  .qr { text-align: center; }
+  .qr img { width: 118mm; height: 118mm; margin: 0 auto; image-rendering: pixelated; }
+  .qr b { display: block; font-size: 30pt; margin-top: 2mm; }
+  .qr span { display: block; font-size: 24pt; color: var(--suave); }
+
+  .tecnologias { display: flex; flex-wrap: wrap; gap: 3.5mm; margin-top: 4mm; }
+  .tecnologias span {
+    font-size: 24pt; padding: 1.8mm 5mm; border: 0.8mm solid var(--vermelho);
+    border-radius: 20mm; color: var(--texto); background: #fff;
+  }
+  .referencias p { font-size: 21pt; line-height: 1.28; text-align: left; margin-top: 2.5mm; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="assets/logo-catolica.jpg" alt="Católica de Santa Catarina — Centro Universitário">
+  <div class="identificacao">
+    <h1>VesteAí</h1>
+    <div class="subtitulo">Curadoria de looks com os links de compra em um só lugar</div>
+    <div class="autor">Kalebe Fukuda de Oliveira</div>
+    <div class="email">kalebe.fukuda@catolicasc.edu.br</div>
+    <div class="curso">Graduando do curso de Bacharelado em Engenharia de Software da Católica de SC</div>
+  </div>
+</header>
+<div class="faixa"></div>
+
+<main>
+  <div class="coluna">
+    <section>
+      <h2>INTRODUÇÃO</h2>
+      <p>Instagram, TikTok e Pinterest são onde se busca inspiração de moda, mas o caminho
+      até a compra é manual: identificar cada peça, procurar loja por loja e, muitas vezes,
+      desistir. Em posts de looks, os comentários se enchem de pedidos de <em>"link?"</em>
+      que ficam sem resposta.</p>
+      <ul>
+        <li><strong>Quem compra</strong> não acha onde estão as peças do look que viu.</li>
+        <li><strong>Quem monta looks</strong> não tem onde reunir peças de lojas diferentes nem
+          como saber se alguém se interessou.</li>
+      </ul>
+      <p><strong>Objetivo:</strong> centralizar a descoberta e a compra de looks para o mercado
+      brasileiro. <strong>Solução:</strong> uma plataforma web em que o <em>creator</em> publica o
+      look com o link de cada peça e o visitante vai direto à loja, com cada clique contado como
+      métrica. Não é e-commerce: a compra acontece na loja externa.</p>
+    </section>
+
+    <section>
+      <h2>DESENVOLVIMENTO</h2>
+      <p>Conversas com cinco pessoas dos dois perfis apontaram as dores acima e o interesse por um
+      lugar único para descobrir e comprar looks. A Figura 1 mostra os dois fluxos que saíram disso.</p>
+
+      <figure>
+        <figcaption>Figura 1 – Fluxos do creator e do visitante</figcaption>
+        <svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="25">
+          <defs>
+            <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C00000"/></marker>
+            <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+          </defs>
+          <text x="0" y="28" font-weight="700" fill="#C00000" font-size="27">CREATOR</text>
+          <g stroke="#C00000" stroke-width="3" fill="#fff">
+            <rect x="0" y="45" width="220" height="105" rx="14"/><rect x="260" y="45" width="220" height="105" rx="14"/>
+            <rect x="520" y="45" width="220" height="105" rx="14"/><rect x="780" y="45" width="220" height="105" rx="14"/>
+          </g>
+          <g text-anchor="middle" fill="#111">
+            <text x="110" y="90">Monta o look</text><text x="110" y="122" font-size="21" fill="#555">título e ocasião</text>
+            <text x="370" y="90">Adiciona peças</text><text x="370" y="122" font-size="21" fill="#555">link, loja, preço, foto</text>
+            <text x="630" y="90">Gera a imagem</text><text x="630" y="122" font-size="21" fill="#555">IA com as fotos</text>
+            <text x="890" y="90">Publica</text><text x="890" y="122" font-size="21" fill="#555">RN04: peça e imagem</text>
+          </g>
+          <g stroke="#C00000" stroke-width="3" marker-end="url(#s)">
+            <line x1="222" y1="97" x2="256" y2="97"/><line x1="482" y1="97" x2="516" y2="97"/><line x1="742" y1="97" x2="776" y2="97"/>
+          </g>
+
+          <text x="0" y="248" font-weight="700" fill="#000099" font-size="27">VISITANTE</text>
+          <g stroke="#000099" stroke-width="3" fill="#fff">
+            <rect x="0" y="265" width="220" height="105" rx="14"/><rect x="260" y="265" width="220" height="105" rx="14"/>
+            <rect x="520" y="265" width="220" height="105" rx="14"/><rect x="780" y="265" width="220" height="105" rx="14"/>
+          </g>
+          <g text-anchor="middle" fill="#111">
+            <text x="110" y="310">Navega no feed</text><text x="110" y="342" font-size="21" fill="#555">busca e ocasião</text>
+            <text x="370" y="310">Abre o look</text><text x="370" y="342" font-size="21" fill="#555">peças e total</text>
+            <text x="630" y="310">Clica na peça</text><text x="630" y="342" font-size="21" fill="#555">clique contado</text>
+            <text x="890" y="310">Loja externa</text><text x="890" y="342" font-size="21" fill="#555">a compra é lá</text>
+          </g>
+          <g stroke="#000099" stroke-width="3">
+            <line x1="222" y1="317" x2="256" y2="317" marker-end="url(#c)"/><line x1="482" y1="317" x2="516" y2="317" marker-end="url(#c)"/><line x1="742" y1="317" x2="776" y2="317" marker-end="url(#c)"/>
+          </g>
+          <path d="M890,152 L890,200 L190,200 L190,262" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#c)"/>
+          <text x="500" y="192" text-anchor="middle" font-size="21" fill="#555">look aparece no feed público</text>
+          <path d="M630,372 L630,410 L1000,410" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="10 8"/>
+          <text x="815" y="400" text-anchor="middle" font-size="21" fill="#555">métrica só para o dono (RN09)</text>
+        </svg>
+      </figure>
+
+      <ul>
+        <li><strong>Camadas</strong> no backend: rotas → serviços → repositórios, com integrações externas isoladas.</li>
+        <li><strong>TDD:</strong> o teste entra antes do código; cada regra de negócio (RN01–RN09) tem teste com o seu código no nome.</li>
+        <li><strong>20 ADRs</strong> registram as decisões que fecharam uma porta, e o RFC é a fonte dos requisitos.</li>
+        <li><strong>Infraestrutura como código</strong> em Terraform, revisada por PR como qualquer mudança.</li>
+      </ul>
+
+      <figure>
+        <figcaption>Figura 2 – Arquitetura em produção</figcaption>
+        <svg viewBox="0 0 1000 690" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="24">
+          <defs>
+            <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+            <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker>
+          </defs>
+
+          <rect x="10" y="20" width="170" height="80" rx="40" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="95" y="68" text-anchor="middle">Navegador</text>
+          <rect x="230" y="10" width="250" height="100" rx="12" fill="#f6f6f6" stroke="#333" stroke-width="3"/>
+          <text x="355" y="52" text-anchor="middle" font-weight="700">Next.js</text>
+          <text x="355" y="84" text-anchor="middle" font-size="20" fill="#555">Vercel · SSR e proxy</text>
+          <rect x="580" y="10" width="410" height="100" rx="12" fill="#fff" stroke="#777" stroke-width="2.5" stroke-dasharray="9 7"/>
+          <text x="785" y="52" text-anchor="middle" font-weight="700">GitHub Actions</text>
+          <text x="785" y="84" text-anchor="middle" font-size="20" fill="#555">testes, análise e deploy</text>
+
+          <rect x="10" y="150" width="950" height="380" rx="16" fill="#fff" stroke="#C00000" stroke-width="3.5"/>
+          <text x="30" y="512" font-size="22" font-weight="700" fill="#C00000">AWS · us-east-2 · Terraform</text>
+
+          <rect x="40" y="225" width="200" height="90" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="140" y="263" text-anchor="middle" font-weight="700">ALB</text>
+          <text x="140" y="293" text-anchor="middle" font-size="20" fill="#555">HTTPS (ACM)</text>
+
+          <rect x="290" y="180" width="400" height="152" rx="12" fill="#f6f6f6" stroke="#333" stroke-width="3"/>
+          <text x="490" y="210" text-anchor="middle" font-size="20" fill="#555">ECS Fargate · uma task</text>
+          <rect x="310" y="226" width="175" height="90" rx="10" fill="#fff" stroke="#333" stroke-width="2.5"/>
+          <text x="397" y="265" text-anchor="middle" font-weight="700">FastAPI</text>
+          <text x="397" y="295" text-anchor="middle" font-size="20" fill="#555">Python 3.12</text>
+          <rect x="497" y="226" width="175" height="90" rx="10" fill="#fff" stroke="#333" stroke-width="2.5"/>
+          <text x="584" y="265" text-anchor="middle" font-weight="700">Prometheus</text>
+          <text x="584" y="295" text-anchor="middle" font-size="20" fill="#555">métricas</text>
+
+          <rect x="735" y="180" width="205" height="88" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="837" y="217" text-anchor="middle" font-weight="700">RDS</text>
+          <text x="837" y="247" text-anchor="middle" font-size="20" fill="#555">PostgreSQL</text>
+          <rect x="735" y="290" width="205" height="88" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="837" y="327" text-anchor="middle" font-weight="700">S3 privado</text>
+          <text x="837" y="357" text-anchor="middle" font-size="20" fill="#555">fotos dos looks</text>
+
+          <rect x="40" y="385" width="200" height="88" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="140" y="422" text-anchor="middle" font-weight="700">Secrets</text>
+          <text x="140" y="452" text-anchor="middle" font-size="20" fill="#555">Manager</text>
+          <rect x="470" y="385" width="220" height="88" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+          <text x="580" y="422" text-anchor="middle" font-weight="700">ECR</text>
+          <text x="580" y="452" text-anchor="middle" font-size="20" fill="#555">imagem da API</text>
+
+          <rect x="10" y="575" width="950" height="105" rx="14" fill="#f6f6f6" stroke="#000099" stroke-width="2.5"/>
+          <text x="30" y="608" font-size="21" font-weight="700" fill="#000099">Fora da AWS</text>
+          <g font-size="21" text-anchor="middle" fill="#000099">
+            <rect x="30" y="620" width="215" height="48" rx="10" fill="#fff" stroke="#000099" stroke-width="2"/><text x="137" y="652">Vertex AI</text>
+            <rect x="260" y="620" width="215" height="48" rx="10" fill="#fff" stroke="#000099" stroke-width="2"/><text x="367" y="652">Brevo · e-mail</text>
+            <rect x="490" y="620" width="215" height="48" rx="10" fill="#fff" stroke="#000099" stroke-width="2"/><text x="597" y="652">Safe Browsing</text>
+            <rect x="720" y="620" width="220" height="48" rx="10" fill="#fff" stroke="#000099" stroke-width="2"/><text x="830" y="652">Grafana Cloud</text>
+          </g>
+
+          <g stroke="#333" stroke-width="3" fill="none" marker-end="url(#a)">
+            <line x1="182" y1="60" x2="226" y2="60"/>
+            <path d="M355,112 L355,135 L140,135 L140,221"/>
+            <line x1="242" y1="271" x2="306" y2="271"/>
+            <line x1="692" y1="224" x2="731" y2="224"/>
+            <line x1="692" y1="300" x2="731" y2="320"/>
+            <path d="M242,429 L300,429 L300,336"/>
+            <line x1="580" y1="383" x2="580" y2="336"/>
+            <line x1="397" y1="334" x2="397" y2="571"/>
+          </g>
+          <g stroke="#777" stroke-width="3" fill="none" stroke-dasharray="9 7" marker-end="url(#d)">
+            <line x1="578" y1="60" x2="484" y2="60"/>
+            <path d="M980,112 L980,500 L720,500 L720,430 L694,430"/>
+          </g>
+          <text x="531" y="48" text-anchor="middle" font-size="19" fill="#777">deploy</text>
+          <text x="850" y="490" text-anchor="middle" font-size="19" fill="#777">deploy</text>
+        </svg>
+      </figure>
+
+      <p><strong>Tecnologias</strong></p>
+      <div class="tecnologias">
+        <span>Next.js 14</span><span>React</span><span>TypeScript</span><span>Tailwind</span>
+        <span>Python 3.12</span><span>FastAPI</span><span>SQLAlchemy</span><span>PostgreSQL 16</span>
+        <span>AWS ECS Fargate</span><span>RDS</span><span>S3</span><span>Terraform</span>
+        <span>GitHub Actions</span><span>SonarCloud</span><span>Prometheus</span><span>Grafana</span>
+        <span>Vertex AI</span><span>pytest</span><span>Vitest</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="coluna">
+    <section>
+      <h2>RESULTADOS</h2>
+      <p>O sistema está no ar em <strong>vesteai.site</strong>, com os três fluxos completos: descoberta,
+      publicação e métrica de clique. Números conferíveis no repositório e no pipeline:</p>
+
+      <div class="numeros">
+        <div class="numero"><b>98%</b><span>cobertura do backend (meta 75%)</span></div>
+        <div class="numero"><b>92%</b><span>cobertura do frontend (meta 25%)</span></div>
+        <div class="numero"><b>570+</b><span>testes automatizados</span></div>
+        <div class="numero"><b>9/9</b><span>regras de negócio com teste nomeado</span></div>
+        <div class="numero"><b>0%</b><span>erros 5xx em 24 h no painel de produção</span></div>
+        <div class="numero"><b>✓</b><span>quality gate do SonarCloud aprovado</span></div>
+      </div>
+
+      <figure class="tela">
+        <figcaption>Figura 3 – Feed público em produção</figcaption>
+        <img src="assets/tela-feed.png" alt="Feed do VesteAí com busca, filtro por ocasião e cards de looks">
+      </figure>
+
+      <ul>
+        <li><strong>CI/CD:</strong> GitHub Actions roda lint, testes com PostgreSQL real, Terraform e SonarCloud em cada PR; o merge na <code>main</code> publica API e front, com aprovação. Sem SSH nem deploy manual.</li>
+        <li><strong>Monitoramento:</strong> requisições, erros, latência, gerações e cliques em painel e alertas no Grafana Cloud.</li>
+        <li><strong>Segurança:</strong> senha com bcrypt, sessão em cookie <em>httpOnly</em>, limite de requisições, CSP e HSTS, links checados no Google Safe Browsing, fotos em bucket privado e segredos fora do código.</li>
+        <li><strong>LGPD:</strong> o clique é contado sem guardar quem clicou; o titular exporta os dados e exclui a conta.</li>
+      </ul>
+
+      <figure>
+        <figcaption>Figura 4 – QR Codes da aplicação e do repositório</figcaption>
+        <div class="qrs">
+          <div class="qr"><img src="assets/qr-aplicacao.png" alt="QR Code para vesteai.site"><b>Aplicação</b><span>vesteai.site</span></div>
+          <div class="qr"><img src="assets/qr-repositorio.png" alt="QR Code para o repositório no GitHub"><b>Repositório e wiki</b><span>github.com/kalebefukuda/veste-ai</span></div>
+        </div>
+      </figure>
+    </section>
+
+    <section>
+      <h2>CONCLUSÕES</h2>
+      <p>O objetivo geral foi atingido: o VesteAí leva da inspiração à loja em um clique e dá
+      ao creator a métrica do que publicou, em produção e com engenharia verificável. Ficam como
+      evolução a assinatura Pro, o carrinho entre looks e um painel de métricas dedicado.</p>
+    </section>
+
+    <section class="referencias">
+      <h2>REFERÊNCIAS</h2>
+      <p>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. <strong>Lei Geral de Proteção de Dados Pessoais (LGPD)</strong>. Brasília, 2018.</p>
+      <p>BROWN, Simon. <strong>The C4 model for visualising software architecture</strong>. Disponível em: c4model.com.</p>
+      <p>JONES, M.; BRADLEY, J.; SAKIMURA, N. <strong>RFC 7519: JSON Web Token (JWT)</strong>. IETF, 2015.</p>
+      <p>OWASP FOUNDATION. <strong>OWASP Top 10</strong>. Disponível em: owasp.org/www-project-top-ten.</p>
+      <p>FASTAPI. <strong>Documentação oficial</strong>. Disponível em: fastapi.tiangolo.com.</p>
+      <p>VERCEL. <strong>Next.js Documentation</strong>. Disponível em: nextjs.org/docs.</p>
+      <p>GOOGLE CLOUD. <strong>Vertex AI: geração de imagens</strong>. Disponível em: cloud.google.com/vertex-ai.</p>
+      <p>PROMETHEUS AUTHORS. <strong>Prometheus Documentation</strong>. Disponível em: prometheus.io/docs.</p>
+    </section>
+  </div>
+</main>
+
+<div class="faixa rodape"></div>
+</body>
+</html>
