@@ -29,7 +29,7 @@ const PASSOS: PassoDoFluxo[] = [
     numero: "03",
     titulo: "Publica e acompanha",
     descricao:
-      "O look vai para o feed público, e cada clique em link de compra passará a ser registrado.",
+      "O look vai para o feed público, e cada clique em link de compra é registrado.",
   },
 ];
 

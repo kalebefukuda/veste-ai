@@ -490,7 +490,7 @@ export default function EditorDeLook({
 
                   {p.price && (
                     <span className="shrink-0 text-sm font-semibold text-navy">
-                      R$ {p.price}
+                      {REAIS.format(Number(p.price))}
                     </span>
                   )}
 
@@ -727,6 +727,8 @@ export default function EditorDeLook({
     </div>
   );
 }
+
+const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 const PECA_VAZIA = { name: "", purchase_url: "", store: "", price: "" };
 
