@@ -80,6 +80,13 @@ describe("como funciona", () => {
     expect(screen.getByText(/publica e acompanha/i)).toBeInTheDocument();
   });
 
+  it("fala do rastreio de clique no presente, porque ele já existe", () => {
+    render(<HowItWorks />);
+
+    expect(screen.getByText(/clique em link de compra é registrado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/passará a ser registrado/i)).not.toBeInTheDocument();
+  });
+
   it("descreve a imagem de apoio", () => {
     render(<HowItWorks />);
 

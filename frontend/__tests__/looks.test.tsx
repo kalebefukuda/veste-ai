@@ -198,6 +198,13 @@ describe("editor de look", () => {
     ],
   };
 
+  it("mostra o preço da peça em reais, no formato brasileiro", () => {
+    render(<EditorDeLook inicial={COM_PECA} />);
+
+    expect(screen.getByText(/R\$\s289,90/)).toBeInTheDocument();
+    expect(screen.queryByText(/289\.90/)).not.toBeInTheDocument();
+  });
+
   it("abre a peça para editar já com os dados dela", async () => {
     const user = userEvent.setup();
     render(<EditorDeLook inicial={COM_PECA} />);
