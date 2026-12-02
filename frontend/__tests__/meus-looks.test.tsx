@@ -62,14 +62,12 @@ describe("página dos meus looks", () => {
     expect(document.body.textContent).not.toMatch(/em desenvolvimento/i);
   });
 
-  // O rastreio de clique não existe: não há modelo nem rota. Afirmar em presente
-  // que cada clique é registrado é declarar coleta que não acontece — a mesma
-  // correção que a política de privacidade já levou nesta branch.
-  it("fala do rastreio de clique no futuro, porque ele ainda não existe", async () => {
+  // O rastreio de clique já existe (RN08); falar dele no futuro promete o que já acontece.
+  it("fala do rastreio de clique no presente, porque ele já existe", async () => {
     render(await MeusLooksPage());
 
-    expect(document.body.textContent).not.toMatch(/clique em link de compra é registrado/i);
-    expect(document.body.textContent).toMatch(/passará a ser registrado/i);
+    expect(document.body.textContent).toMatch(/clique em link de compra é registrado/i);
+    expect(document.body.textContent).not.toMatch(/passará a ser registrado/i);
   });
 
   // "Completar meu perfil" era fixo e aparecia mesmo com o perfil já preenchido,
