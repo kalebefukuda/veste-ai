@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import Acesso from "@/components/sections/Acesso";
 import CtaBanner from "@/components/sections/CtaBanner";
 import Features from "@/components/sections/Features";
 import Hero from "@/components/sections/Hero";
@@ -79,10 +80,26 @@ describe("como funciona", () => {
     expect(screen.getByText(/publica e acompanha/i)).toBeInTheDocument();
   });
 
+  it("fala do rastreio de clique no presente, porque ele já existe", () => {
+    render(<HowItWorks />);
+
+    expect(screen.getByText(/clique em link de compra é registrado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/passará a ser registrado/i)).not.toBeInTheDocument();
+  });
+
   it("descreve a imagem de apoio", () => {
     render(<HowItWorks />);
 
     expect(screen.getByRole("img")).toHaveAccessibleName(/peças de roupa/i);
+  });
+});
+
+describe("acesso", () => {
+  it("trata as métricas de clique como algo que já existe", () => {
+    render(<Acesso />);
+
+    expect(screen.getByText(/acompanhe quantos cliques/i)).toBeInTheDocument();
+    expect(screen.queryByText(/quando as métricas entrarem/i)).not.toBeInTheDocument();
   });
 });
 
@@ -95,6 +112,13 @@ describe("preços", () => {
     expect(screen.queryByText("R$ 19,90")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /assinar pro/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/mais popular/i)).not.toBeInTheDocument();
+  });
+
+  it("não anuncia um limite de looks que a plataforma não aplica", () => {
+    render(<Pricing />);
+
+    expect(screen.getByText(/quantos looks quiser/i)).toBeInTheDocument();
+    expect(screen.queryByText(/10 looks por mês/i)).not.toBeInTheDocument();
   });
 
   it("não pede para escolher plano quando só há um", () => {

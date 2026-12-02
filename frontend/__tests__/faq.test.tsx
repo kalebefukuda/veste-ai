@@ -78,8 +78,17 @@ describe("respostas do FAQ", () => {
 
     await user.click(screen.getByRole("button", { name: /existe um limite/i }));
 
-    expect(screen.getByText(/até 10 looks por mês/i)).toBeInTheDocument();
     expect(screen.queryByText(/plano pro/i)).not.toBeInTheDocument();
+  });
+
+  it("não anuncia um limite de looks que a plataforma não aplica", async () => {
+    const user = userEvent.setup();
+    render(<Faq />);
+
+    await user.click(screen.getByRole("button", { name: /existe um limite/i }));
+
+    expect(screen.getByText(/quantos looks quiser/i)).toBeInTheDocument();
+    expect(screen.queryByText(/10 looks por mês/i)).not.toBeInTheDocument();
   });
 });
 

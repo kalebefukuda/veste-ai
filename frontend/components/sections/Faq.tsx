@@ -34,7 +34,7 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: "Existe um limite de looks que posso criar?",
-    answer: "No plano Grátis, até 10 looks por mês.",
+    answer: "Não. Você cria e publica quantos looks quiser.",
   },
 ];
 

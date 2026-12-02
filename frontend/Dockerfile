@@ -1,16 +1,18 @@
 FROM node:22-alpine
 
 WORKDIR /app
+RUN chown node:node /app
+USER node
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY --chown=node:node package.json package-lock.json ./
+RUN npm ci --ignore-scripts
 
 # Só o que o `next dev` usa: copiar o contexto inteiro arrastaria para a imagem o que o .dockerignore esquecer.
-COPY app ./app
-COPY components ./components
-COPY hooks ./hooks
-COPY lib ./lib
-COPY types.ts next.config.mjs postcss.config.mjs tailwind.config.ts tsconfig.json ./
+COPY --chown=node:node app ./app
+COPY --chown=node:node components ./components
+COPY --chown=node:node hooks ./hooks
+COPY --chown=node:node lib ./lib
+COPY --chown=node:node types.ts next.config.mjs postcss.config.mjs tailwind.config.ts tsconfig.json ./
 
 EXPOSE 3000
 

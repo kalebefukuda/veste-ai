@@ -42,6 +42,17 @@ def test_rn05_peca_completa_entra(dono: TestClient, look: str) -> None:
     assert resposta.json()["purchase_url"] == PECA["purchase_url"]
 
 
+def test_rn06_aceita_link_de_loja_desconhecida_sem_julgar_a_oferta(
+    dono: TestClient, look: str
+) -> None:
+    link = "https://brechodobairro.com.br/produto/vestido-que-talvez-ja-tenha-acabado"
+
+    resposta = dono.post(f"/looks/{look}/pieces", json={**PECA, "purchase_url": link})
+
+    assert resposta.status_code == 201
+    assert resposta.json()["purchase_url"] == link
+
+
 # RN06 diz que a validade comercial é do creator, mas endereço que não é http(s) não
 # leva a loja nenhuma: é erro de formulário, não julgamento sobre a oferta.
 @pytest.mark.parametrize(
