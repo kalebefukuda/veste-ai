@@ -19,11 +19,98 @@ Católica SC — Engenharia de Software — 8º Semestre
   08/04/2026
 
 - **Versão:**  
-  1.1 — 08/09/2026 (v1.0 em 08/04/2026)
+  1.2 — 01/12/2026 (v1.1 em 08/09/2026, v1.0 em 08/04/2026)
 
 ---
 
 # Changelog
+
+## v1.2 — 01/12/2026
+
+Sincronização com o sistema em produção. **Nenhuma alteração de objetivo, e nenhum
+requisito retirado**: corrigem-se as afirmações que deixaram de ser verdade e registram-se
+as decisões tomadas depois da v1.1. O que foi prometido e não foi construído está
+registrado na terceira tabela, não apagado do corpo. Os ADRs citados estão em [[ADRs]].
+A Seção 10 não foi tocada.
+
+**O que deixou de ser verdade e foi corrigido**
+
+| Onde | A v1.1 dizia | Agora |
+|---|---|---|
+| Tela 5 e §5.3 Módulo de Looks | pré-condições de publicação "(RN04, RN08)"; limite por plano "(RN07)" | referências corrigidas: RN04 para a peça, ADR-0019 para a imagem. RN07 é propriedade e RN08 é clique. O limite por plano não foi implementado |
+| §5.1 C4, Níveis 1 e 2 | externos: Gemini API, Stripe e lojas | geração de imagem pelo Vertex AI (ADR-0028), Brevo, Google Safe Browsing, S3 e lojas; sem Stripe. Os diagramas são de maio/2026 e ficam como desenho aprovado |
+| §5.1 C4, Nível 3 | PieceService, ClickTracker, ImageService, LinkValidator | peças no `LookService`; clique no `ClickService` com a rota `/r/[pieceId]` do Next; imagem em `services/imagem.py` com `clients/gemini.py`; link em `schemas/look.py` com `clients/safe_browsing.py` |
+| §5.2 Esquema Relacional | o SQL como esquema | nota: o esquema vigente é o dos modelos e das migrations, e a nota lista as colunas que faltam no SQL |
+| §5.3 Integração com Google Gemini | prompt com título e tags; guarda a URL; cobre o RF17 | o pedido leva as fotos das peças, a descrição e um preset de modelo, e exige foto em todas as peças (ADR-0027); a imagem vai para o S3 privado, servida por URL pré-assinada (ADR-0025); o RF17 é `POST /looks/{id}/image` |
+| §5.3 e §5.4 Stripe | assinatura Pro descrita como parte do sistema | texto mantido, com a nota de que não foi implementado no MVP |
+| §5.4 Gemini, Resumo da Stack e §8.4 | Gemini API com SDK Python oficial | endpoint REST do Vertex AI chamado por `httpx`, sem SDK (ADR-0028) |
+| §5.4 GitHub Actions | push na `main` executa o pipeline e faz deploy | CI em push e PR para `dev` e `main`; a `dev` publica o staging, só do front; a `main` publica a API e o front, com aprovação no ambiente `production` (ADR-0030) |
+| §5.4 SonarCloud e §7.4 | Quality Gate bloqueante | a análise roda a cada PR e push, e o resultado aparece no PR; o deploy não depende dela |
+| §5.4 Observabilidade, Resumo da Stack, §7.2 M13 e §7.3 | Prometheus e Grafana como serviços auxiliares no ECS | Prometheus em modo agente como sidecar da task, com remote write ao Grafana Cloud, onde ficam o painel e os alertas (ADR-0029) |
+| §5.4 AWS e Resumo da Stack | Vercel com Preview Deployment por PR | integração Git da Vercel desligada em todas as branches; PR não publica nada |
+| §5.4 AWS | `sa-east-1` | só `us-east-2`, Ohio (ADR-0031); as fotos de peça também vão para o S3 |
+| §5.4 Resumo da Stack | linha "Product Analytics" com três células numa tabela de quatro | tabela consertada |
+| §6.1 | token no header `Authorization`, enviado pelo front | cookie `httpOnly` no navegador; o servidor Next repassa o token como Bearer (ADR-0011b) |
+| §6.2 Vulnerable Components | atualizações propostas automaticamente | não há atualização automática: dependências fixadas por versão e actions por SHA de commit |
+| §6.2 SSRF | LinkValidator barra IP privado antes de requisitar o link | o servidor nunca busca o link de compra; a barreira de IP está só em `gemini.buscar_foto` |
+| §6.2 Limite de requisições | rotas de autenticação como as únicas sem credencial | feed, perfil, clique e contato também são públicos; há limite também em `/contact`, na geração e no `DELETE /users/me`, e teto de corpo de 8 MB |
+| §6.4 Dados coletados e Armazenamento | IP do clique guardado como hash SHA-256 | não se coleta IP: `clicks.ip_hash` fica sempre nula (ADR-0022) |
+| §6.4 Armazenamento | PostgreSQL em produção, sem região | AWS em `us-east-2` (EUA); operadores AWS, Vercel, Brevo e Google; transferência internacional registrada no ADR-0031, com a hipótese do art. 33 pendente de validação |
+| §6.4 Direitos do titular | corrigir nome, e-mail, avatar e bio; pedidos por e-mail | corrigir nome, @handle e bio; exportação e exclusão na tela; pedidos pelo formulário de contato |
+| §6.4 Retenção de dados | cliques anonimizados podem ser mantidos após a exclusão da conta | os cliques caem em cascata com o look e, portanto, com a conta de quem o publicou (ADR-0022) |
+| A1 | branch da RFC `docs/rfc` | o RFC mora em `docs/wiki/RFC-VesteAi.md`, na `dev` |
+| §7.4 Pré-requisitos | três segredos; role assumida por OIDC | sete segredos; usuário IAM `vesteai-github-deploy`, com chave guardada só no ambiente `production` (ADR-0031) |
+| §7.4 Pipelines | passos 4 a 6 "ainda não existem"; sem ambiente de produção | o deploy existe, atrás de aprovação; seção reescrita e remetida a [[Deploy-e-infraestrutura]] |
+| §8.4 | bcrypt (passlib) | `bcrypt` direto e PyJWT (ADR-0015) |
+| Imagens das Seções 1, 2 e 9 | URLs na branch `docs/rfc` | URLs na `dev` |
+
+**O que a v1.1 não podia conhecer, agora registrado**
+
+| Assunto | Onde a decisão vive |
+|---|---|
+| Imagem do look como pré-condição de publicação, não coluna obrigatória | ADR-0019 |
+| Feed público como casa da plataforma | ADR-0020 |
+| Ocasião como eixo único de categoria do look | ADR-0021 |
+| Clique contado no redirecionamento, sem guardar quem clicou | ADR-0022 |
+| Favorito fora do feed público | ADR-0023 |
+| Perfil público em `/@handle` | ADR-0024 |
+| Foto do look em bucket privado, com URL pré-assinada | ADR-0025 |
+| Estado do Terraform em bucket S3 com trava | ADR-0026 |
+| Foto da peça por upload; gerar com IA exige foto em todas as peças | ADR-0027 |
+| Geração de imagem pelo Vertex AI | ADR-0028 |
+| Prometheus ao lado da API, Grafana no Grafana Cloud | ADR-0029 |
+| Deploy pelo pipeline: o front pelo Vercel CLI, a API pelo ECS | ADR-0030 |
+| Conta AWS nova em `us-east-2`, com o pipeline entrando por chave de usuário IAM | ADR-0031 |
+| Tela 2 e §5.2: o card mostra o ícone da ocasião no lugar das tags de estilo, e `looks` ganhou `category` — editado em 11/09/2026 (`0d55166`) | ADR-0021 |
+| §5.2: `looks.image_url` deixou de ser `NOT NULL` — editado em 10/09/2026 (`93ced1a`) | ADR-0019 |
+| §5.2: `clicks.piece_id` nulável, com `ON DELETE SET NULL` — editado em 21/09/2026 (`5ae9510`) | ADR-0022 |
+| §5.4: `us-east-2` acrescentada ao lado de `sa-east-1` — editado em 08/11/2026 (`cd1fcf7`); a v1.2 deixa só `us-east-2` | ADR-0031 |
+
+> As quatro últimas linhas são edições feitas no corpo do RFC depois da v1.1 que não
+> tinham entrado no changelog.
+
+**Prometido e não entregue no MVP**
+
+| Item | Onde o RFC promete | Estado em produção |
+|---|---|---|
+| Assinatura Pro pelo Stripe | §3.1, FA06, §5.1, §5.3, §5.4, §7.2 M12 | não implementado. A landing mostra só o plano gratuito, e a coluna `users.plan` existe sem uso |
+| Limite de publicações do plano gratuito | §3.1, FA06, §5.3 Módulo de Looks | não implementado; a landing não anuncia mais limite |
+| Carrinho | Tela 3, Tela 4, §4.3, §7.2 M10 | não implementado. O detalhe do look mostra o total das peças, e cada peça leva à própria loja |
+| Painel do creator | Tela 6, §4.3 | parcial: os cliques por look e por peça aparecem no editor do look, `/looks/[id]`, sem tela dedicada, sem seletor de período, sem gráfico e sem contagem de visualizações |
+| Login com Google | Tela 1, §4.3 | não implementado |
+| Foto de perfil | RF04 | parcial: nome e bio se configuram na tela; a foto não tem campo |
+| Link "acessível" | RF15, FA04, §5.3 Validação de Links | parcial: valida o esquema `http(s)` e consulta o Google Safe Browsing, mas não faz requisição ao link |
+| Retomar a ação depois do cadastro | FA01, Tela 1, §4.3 | parcial: o visitante que tenta salvar é levado ao cadastro e, depois dele, ao feed; o look não é salvo sozinho |
+| Selo "IA Gerado" e contagem de curtidas | Tela 2, Tela 3 | não aparecem |
+
+**Deliberadamente não alterado:** objetivo do produto, escopo, requisitos funcionais, não
+funcionais e regras de negócio como escritos — inclusive os que a tabela acima registra
+como não entregues —, a meta de 200 usuários simultâneos, que segue sendo alvo e não
+resultado medido, e a **Seção 10**. Os fluxos da Seção 3 e os mockups da Seção 4 seguem
+como desenho aprovado, salvo a referência corrigida na Tela 5; onde divergem do sistema,
+a divergência está nas tabelas acima.
+
+---
 
 ## v1.1 — 08/09/2026
 
@@ -101,7 +188,7 @@ Um exemplo real desse comportamento pode ser observado abaixo — um post de
 moda no Instagram onde seguidores pedem nos comentários o preço e o link
 das peças, sem receber nenhuma resposta centralizada:
 
-![Instagram sem link](https://raw.githubusercontent.com/kalebefukuda/veste-ai/docs/rfc/docs/assets/instagram-no-link.png)
+![Instagram sem link](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/instagram-no-link.png)
 
 Do lado de quem quer criar conteúdo de moda, o problema é diferente:
 não existe uma plataforma dedicada para montar looks com peças de múltiplas
@@ -122,7 +209,7 @@ via Amazon, mas a solução é limitada: funciona apenas com o catálogo
 americano, não suporta lojas brasileiras como Shopee, Shein, Renner ou C&A,
 e não oferece nenhuma forma de monetização para quem criou o conteúdo:
 
-![Pinterest Amazon](https://raw.githubusercontent.com/kalebefukuda/veste-ai/docs/rfc/docs/assets/pinterest-amazon.png)
+![Pinterest Amazon](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/pinterest-amazon.png)
 
 **Limitações das soluções atuais**
 
@@ -165,7 +252,7 @@ um post no Instagram onde seguidores pedem o preço e o link das peças
 diretamente nos comentários, sem receber nenhuma resposta centralizada —
 evidência direta da dor que o VesteAí se propõe a resolver:
 
-![Instagram sem link](https://raw.githubusercontent.com/kalebefukuda/veste-ai/docs/rfc/docs/assets/instagram-no-link-2.png)
+![Instagram sem link](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/instagram-no-link-2.png)
 
 ### Contexto de Mercado
 
@@ -440,7 +527,7 @@ Os principais fluxos do sistema estão organizados em dois perfis de acesso: **V
 - Editar e remover looks próprios
 - Visualizar métricas de cliques nos seus looks
 
-![Diagrama de Casos de Uso](https://raw.githubusercontent.com/kalebefukuda/veste-ai/docs/rfc/docs/assets/casos-de-uso-vesteai.png)
+![Diagrama de Casos de Uso](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/casos-de-uso-vesteai.png)
 
 ## 2.3 Requisitos Funcionais (RF)
 
@@ -806,7 +893,7 @@ criação. A lista de peças permite adicionar, visualizar e remover itens
 individualmente, com o link de compra visível para cada peça cadastrada.
 O botão "Publicar" na barra de navegação permanece desabilitado até que
 os requisitos mínimos de publicação sejam atendidos — ao menos uma peça
-com link e uma imagem (RN04, RN08).
+com link e uma imagem (RN04; a imagem, pelo ADR-0019).
 
 **Requisitos cobertos:** RF10, RF11, RF12, RF13, RF14, RF15, RF17
 
@@ -917,15 +1004,21 @@ representa o perfil unificado da plataforma: a mesma conta que salva looks
 como consumidor também pode criar e publicar looks como creator. Não existe
 separação de contas entre os dois comportamentos.
 
-O VesteAí depende de três sistemas externos. A **Google Gemini API** é utilizada
-pelo módulo de geração de imagem — quando o creator opta por não fazer upload
-de uma foto e aciona o assistente de IA para gerar uma imagem de referência do
-look. O **Stripe** processa exclusivamente a assinatura Pro do creator, que libera publicações ilimitadas de looks; a plataforma não
-processa pagamentos de produtos nem armazena dados financeiros dos consumidores.
-As **Lojas Externas de E-commerce** (Shopee, Mercado Livre, Shein, Renner, C&A
-e demais) não integram com o VesteAí via API — o sistema apenas redireciona o
-usuário para a URL cadastrada pelo creator, e a transação ocorre inteiramente
-fora da plataforma.
+O VesteAí depende de cinco sistemas externos. O modelo de imagem do **Google
+Gemini, chamado pelo Vertex AI** (ADR-0028), é utilizado pelo módulo de geração de
+imagem — quando o creator opta por não fazer upload de uma foto e aciona o
+assistente de IA para gerar uma imagem do look. A **Brevo** envia os e-mails
+transacionais (ADR-0005). O **Google Safe Browsing** é consultado quando um link de
+compra é cadastrado. O **Amazon S3** guarda as fotos de look e de peça, em bucket
+privado (ADR-0025). As **Lojas Externas de E-commerce** (Shopee, Mercado Livre,
+Shein, Renner, C&A e demais) não integram com o VesteAí via API — o sistema apenas
+redireciona o usuário para a URL cadastrada pelo creator, e a transação ocorre
+inteiramente fora da plataforma. A plataforma não processa pagamentos de produtos
+nem armazena dados financeiros dos consumidores. O **Stripe**, previsto para a
+assinatura Pro do creator, não foi implementado no MVP (ver o changelog da v1.2).
+
+Os diagramas C4 desta seção são de maio/2026 e representam o desenho aprovado; a
+lista de sistemas externos em vigor é a deste texto.
 
 ![Diagrama C4 — Nível 1: Contexto](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/c4-model/level-1-context.png)
 
@@ -948,13 +1041,15 @@ backend ocorre por meio de chamadas HTTPS à API.
 O **Backend** é uma API construída com FastAPI em Python. É responsável por
 toda a lógica de negócio: autenticação de usuários, criação e publicação de
 looks, registro de cliques em links, validação de URLs, orquestração da
-requisição à Gemini e processamento de eventos do Stripe. O backend persiste
-os dados no **PostgreSQL**, o banco de dados relacional central da aplicação.
+geração de imagem no Vertex AI, envio de e-mail pela Brevo e guarda das fotos
+no S3. O backend persiste os dados no **PostgreSQL**, o banco de dados
+relacional central da aplicação.
 
-A **Google Gemini API** e o **Stripe** são acessados exclusivamente pelo
-backend — o frontend nunca se comunica diretamente com esses serviços. Esse
-isolamento centraliza o controle de chaves de API e evita que credenciais
-sensíveis sejam expostas no cliente.
+O **Vertex AI**, a **Brevo**, o **Safe Browsing** e o **S3** são acessados
+exclusivamente pelo backend — nenhum código do frontend integra esses serviços;
+o navegador só recebe a URL pré-assinada da foto (ADR-0025). Esse isolamento
+centraliza o controle de chaves de API e evita que credenciais sensíveis sejam
+expostas no cliente.
 
 ![Diagrama C4 — Nível 2: Containers](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/c4-model/level-2-containers.png)
 
@@ -975,33 +1070,36 @@ com senha armazenada como hash bcrypt, login com geração de token JWT e
 validação do token nas rotas protegidas.
 
 **LookService** — coordena as operações de criação, edição, publicação e remoção
-de looks. Verifica as pré-condições de publicação (imagem obrigatória, ao menos
-uma peça com link) e aplica a regra de limite de publicações por plano antes de
-persistir o look como público.
+de looks, e também das peças de cada look (nome, loja, preço, foto e link de
+compra). Verifica as pré-condições de publicação — ao menos uma peça (RN04),
+imagem (ADR-0019) e ocasião (ADR-0021) — antes de persistir o look como público.
+O limite de publicações por plano não foi implementado (ver o changelog da v1.2).
 
-**PieceService** — gerencia as peças associadas a cada look. Recebe nome, loja,
-preço, imagem e link de compra de cada item. Aciona a validação de URL para
-cada link cadastrado antes de confirmar o cadastro da peça.
+**ClickService** — registra cada clique em link de compra externo. O navegador
+passa pela rota `/r/[pieceId]` do Next, que chama `POST /clicks/{piece_id}` na
+API e devolve 307 para a loja: contar e redirecionar são o mesmo ato (RN08,
+ADR-0022). O evento é persistido na tabela `clicks` com o identificador da peça
+e do look, sem dado de quem clicou. Esse componente é o responsável direto pela
+north star metric da plataforma: contagem de cliques em links de compra.
 
-**ClickTracker** — registra cada clique em link de compra externo. Ao receber
-uma requisição de redirecionamento, persiste o evento na tabela `clicks` com o
-identificador da peça e do look, e então redireciona o usuário para a URL
-externa. Esse componente é o responsável direto pela north star metric da
-plataforma: contagem de cliques em links de compra.
-
-**ImageService** — encapsula a integração com a Google Gemini API. Recebe uma
-descrição textual do look, monta o prompt e envia a requisição para a API de
-geração de imagem. Em caso de falha ou timeout, retorna um erro estruturado
-para o LookService, que aciona o fluxo alternativo FA05 descrito na Seção 3.
+**Geração de imagem** (`services/imagem.py`, com o cliente `clients/gemini.py`) —
+monta o pedido com as fotos das peças, a descrição do look e o preset de modelo,
+e chama o Vertex AI. Em caso de falha ou timeout, o cliente converte o erro em
+exceção de domínio, que aciona o fluxo alternativo FA05 descrito na Seção 3. O
+mesmo serviço guarda no S3 as fotos enviadas (`clients/armazenamento.py`).
 
 **StripeClient** — abstrai a integração com o Stripe. Processa a criação da
 assinatura Pro do creator e responde a webhooks de confirmação e cancelamento
-de pagamento, atualizando o campo `plan` na entidade `users`.
+de pagamento, atualizando o campo `plan` na entidade `users`. Não foi
+implementado no MVP (ver o changelog da v1.2).
 
-**LinkValidator** — valida os links de compra cadastrados pelos creators. Verifica
-se a URL está acessível (resposta HTTP válida) e se o domínio de destino não
-consta em listas de domínios sinalizados como maliciosos. Não garante a validade
-comercial do link — apenas a acessibilidade e a segurança técnica (RF15, RN06).
+**Validação de link** (`schemas/look.py`, com o cliente `clients/safe_browsing.py`)
+— o schema recusa link que não seja `http` ou `https`, e o `LookService` consulta
+o Google Safe Browsing ao cadastrar ou trocar o link, recusando o que estiver
+sinalizado como malicioso. O servidor não faz requisição ao link. Não garante a
+validade comercial do link (RF15, parcialmente; RN06).
+
+O diagrama abaixo é o desenho aprovado em maio/2026; os nomes acima são os do código.
 
 ![Diagrama C4 — Nível 3: Componentes da API](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/c4-model/level-3-components.png)
 
@@ -1096,6 +1194,14 @@ password_resets (
 )
 ```
 
+> **Esquema vigente.** O SQL acima é o desenho da RFC, com as edições registradas no
+> changelog. O esquema em vigor é o dos modelos em `backend/app/models/` e das migrations
+> em `backend/alembic/versions/`, que o DER acima reproduz. Colunas que existem e faltam
+> no SQL: `users.username`, `users.onboarded_at`, `users.intent` e
+> `users.password_changed_at`; `looks.image_key` e `pieces.image_key`, chaves das fotos no
+> S3 (ADR-0025, ADR-0027); e `clicks.ip_hash`, que fica sempre nula (ADR-0022). As
+> diferenças menores de tipo também estão no DER.
+
 Na entidade `password_resets` persiste-se apenas o **hash** do token, nunca o token em
 si: um vazamento do banco não permitiria redefinir senha alguma. O campo `used_at`
 garante o uso único, e o consumo é feito em operação atômica para que duas requisições
@@ -1132,9 +1238,10 @@ requisitos não funcionais RNF04, RNF05 e RNF07.
 
 O módulo de looks concentra as operações de criação, edição, publicação e
 remoção de looks. É o módulo central da plataforma em termos de lógica de
-negócio: verifica se as pré-condições de publicação estão satisfeitas (RN04,
-RN08), aplica o limite de publicações conforme o plano do usuário (RN07) e
-persiste o estado do look como `draft` ou `published`. O feed público
+negócio: verifica se as pré-condições de publicação estão satisfeitas — ao
+menos uma peça (RN04), imagem (ADR-0019) e ocasião (ADR-0021) — e persiste o
+estado do look como `draft` ou `published`. O limite de publicações conforme o
+plano do usuário (FA06) não foi implementado no MVP. O feed público
 retorna apenas looks com status `published`, paginados para atender ao
 requisito de desempenho RNF10. O módulo cobre os requisitos RF05, RF10, RF11,
 RF12, RF13 e RF14.
@@ -1145,9 +1252,9 @@ RF12, RF13 e RF14.
 
 O módulo de peças gerencia os itens que compõem um look. Cada peça é associada
 a um look específico e deve conter obrigatoriamente nome e link de compra
-(RN05). O módulo aciona o LinkValidator antes de confirmar o cadastro de cada
-peça, garantindo que links tecnicamente inválidos ou maliciosos sejam
-bloqueados na entrada (RF15). Links que passam na validação técnica mas são
+(RN05). As peças são operadas pelo `LookService`, que valida o link antes de
+confirmar o cadastro de cada peça, bloqueando na entrada esquema que não seja
+`http(s)` e domínio sinalizado como malicioso (RF15). Links que passam na validação técnica mas são
 comercialmente inválidos permanecem sob responsabilidade do creator, conforme
 estabelecido pela regra de negócio RN06.
 
@@ -1157,7 +1264,8 @@ estabelecido pela regra de negócio RN06.
 
 O rastreamento de cliques é o mecanismo central de medição da north star metric
 da plataforma. Toda vez que um usuário acessa um link de compra, a requisição
-passa pelo ClickTracker antes do redirecionamento: o evento é registrado na
+passa pela rota `/r/[pieceId]` do Next e pelo `ClickService` antes do
+redirecionamento (ADR-0022): o evento é registrado na
 tabela `clicks` com o identificador da peça e do look, e o usuário é redirecionado para a
 URL externa. Esse fluxo garante que cada clique seja contabilizado de forma
 atômica — sem depender de JavaScript no cliente — e que as métricas do painel
@@ -1168,14 +1276,20 @@ e RF16, além da regra de negócio RN09.
 
 ### Integração com Google Gemini
 
-O ImageService encapsula toda a comunicação com a Google Gemini API. Ao ser
-acionado, recebe os dados do look em criação — título, tags de estilo e
-descrição das peças — e constrói um prompt estruturado para a geração de uma
-imagem de modelo virtual vestindo o look. A resposta da API é processada e a
-URL da imagem gerada é associada ao look com o campo `ai_generated` marcado como
-`true`, permitindo que o frontend exiba o badge "IA Gerado" na tela de
-detalhes do look. Em caso de falha, o serviço retorna um erro estruturado que
-aciona o fluxo alternativo FA05. O módulo cobre o requisito RF17.
+A geração (`services/imagem.py`, com o cliente `clients/gemini.py`) chama o modelo
+de imagem do Gemini pelo Vertex AI
+([ADR-0028](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0028-geracao-pelo-vertex-ai.md)).
+O pedido leva as fotos das peças, a descrição do look e um preset de modelo, para a
+geração de uma imagem de modelo virtual vestindo o look; se alguma peça estiver sem
+foto, a geração é recusada sem chamar o Google
+([ADR-0027](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0027-foto-da-peca-por-upload.md)).
+A imagem gerada vai para o bucket S3 privado, o look guarda a chave do arquivo e a
+foto é servida por URL pré-assinada
+([ADR-0025](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0025-foto-do-look-em-bucket-privado.md)),
+com o campo `ai_generated` marcado como `true`. Em caso de falha, o serviço
+retorna um erro estruturado que aciona o fluxo alternativo FA05. O upload de foto
+de referência do RF17 é a rota `POST /looks/{id}/image`, que guarda o arquivo no
+mesmo bucket.
 
 ---
 
@@ -1190,18 +1304,21 @@ quando necessário. O VesteAí não armazena dados de cartão nem processa
 pagamentos de produtos em nenhuma circunstância — toda a transação financeira
 ocorre no ambiente seguro do Stripe.
 
+> **Estado em 01/12/2026:** não implementado no MVP — ver "Prometido e não entregue no
+> MVP", no changelog da v1.2.
+
 ---
 
 ### Validação de Links
 
-O LinkValidator é um componente utilitário acionado pelo módulo de peças
-durante o cadastro de links de compra. Realiza duas verificações sequenciais:
-primeiro, testa a acessibilidade da URL com uma requisição HTTP e verifica se
-a resposta indica um destino válido; segundo, consulta o domínio de destino
-contra uma lista de domínios sinalizados como maliciosos. Links que falham
-em qualquer uma das verificações são rejeitados com uma mensagem de erro
-identificando qual link causou o problema (FA04). O componente cobre o
-requisito RF15 e operacionaliza a regra de negócio RN06.
+A validação é acionada no cadastro e na troca de um link de compra, em duas
+etapas: o schema (`schemas/look.py`) recusa endereço que não seja `http` ou
+`https`, e o `LookService` consulta o Google Safe Browsing
+(`clients/safe_browsing.py`), recusando o que estiver sinalizado como malicioso.
+Se o Safe Browsing não responder, o cadastro passa (ADR-0022). O servidor não faz
+requisição ao link, então a acessibilidade pedida pelo RF15 não é verificada.
+Links recusados retornam uma mensagem de erro (FA04). O componente cobre
+parcialmente o requisito RF15 e operacionaliza a regra de negócio RN06.
 
 ---
 
@@ -1253,8 +1370,10 @@ para agregações.
 
 A Google Gemini API foi escolhida para a funcionalidade de geração de imagem
 de look com modelo virtual por oferecer capacidade multimodal — geração de
-imagem a partir de texto descritivo — com SDK Python oficial e documentação
-ampla. A integração se encaixa no fluxo do creator como uma funcionalidade
+imagem a partir de texto descritivo — e documentação ampla. A chamada vai ao
+endpoint REST do Vertex AI, feita com `httpx` e sem SDK
+([ADR-0028](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0028-geracao-pelo-vertex-ai.md),
+`backend/app/clients/gemini.py`). A integração se encaixa no fluxo do creator como uma funcionalidade
 auxiliar: o creator que não tem uma foto do look pode gerar uma imagem de
 referência sem precisar sair da plataforma.
 
@@ -1273,6 +1392,9 @@ programáticas.
 da plataforma. A monetização dos creators — as comissões de afiliado — ocorre
 fora do VesteAí, nos programas de afiliados das próprias lojas, e não envolve
 nenhum fluxo financeiro dentro do sistema.
+
+> **Estado em 01/12/2026:** não implementado no MVP — ver "Prometido e não entregue no
+> MVP", no changelog da v1.2.
 
 ---
 
@@ -1307,10 +1429,13 @@ relevante em um projeto desenvolvido por um único desenvolvedor.
 ### GitHub Actions (CI/CD)
 
 O pipeline de integração e entrega contínua é implementado com GitHub
-Actions. A cada push na branch `main`, o pipeline executa
-automaticamente: instalação de dependências, lint, testes unitários
-(backend e frontend), análise estática via SonarCloud e, em caso de
-sucesso, build das imagens Docker e deploy no ambiente de produção.
+Actions. A cada push e a cada pull request para `dev` e `main`, o pipeline
+executa automaticamente: instalação de dependências, lint, testes unitários
+(backend e frontend), build do frontend, validação do Terraform e análise
+estática via SonarCloud. Pull request nunca publica. O push na `dev` publica o
+staging, só do frontend; o push na `main` publica a API e o frontend em
+produção, com aprovação no ambiente `production` do GitHub
+([ADR-0030](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0030-deploy-pelo-pipeline.md)).
 Pull requests bloqueiam merge se qualquer etapa falhar.
 
 ---
@@ -1318,25 +1443,25 @@ Pull requests bloqueiam merge se qualquer etapa falhar.
 ### SonarCloud (Qualidade de Código)
 
 O SonarCloud é integrado ao pipeline CI/CD para análise estática
-automática do código a cada pull request. Monitora cobertura de testes,
-code smells, bugs potenciais e vulnerabilidades de segurança. O projeto
-mantém o Quality Gate configurado para rejeitar código com cobertura
-abaixo dos limites definidos nos KPIs (75% backend, 25% frontend) ou
-com issues de severidade crítica.
+automática do código a cada pull request e a cada push em `dev` e `main`.
+Monitora cobertura de testes, code smells, bugs potenciais e
+vulnerabilidades de segurança, e o resultado aparece no pull request. O
+deploy não depende dessa análise: o limiar de cobertura que barra o pipeline
+é o `--cov-fail-under` dos testes do backend, no `ci.yml`.
 
 ---
 
 ### Prometheus + Grafana (Observabilidade)
 
-O monitoramento de infraestrutura é realizado com Prometheus para coleta de métricas e Grafana para visualização, executados como serviços auxiliares ao lado da API no ECS. São monitorados: latência das rotas da API, taxa de erros HTTP, uso de CPU e memória dos serviços e disponibilidade da aplicação. Alertas são configurados para disponibilidade abaixo de 99% (RNF08) e latência acima dos limites definidos em RNF01–RNF03.
+O monitoramento de infraestrutura é realizado com Prometheus para coleta de métricas e Grafana para visualização. O Prometheus roda em modo agente como segundo container (sidecar) da task da API no ECS e envia as métricas por remote write ao **Grafana Cloud**, onde ficam o painel e os alertas ([ADR-0029](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0029-monitoramento-com-prometheus-e-grafana-cloud.md)). São monitorados: latência das rotas da API, taxa de erros HTTP, uso de CPU e memória dos serviços e disponibilidade da aplicação. Alertas são configurados para disponibilidade abaixo de 99% (RNF08) e latência acima dos limites das RNF02 e RNF03; a RNF01 se mede no navegador.
 
 ---
 
 ### Amazon Web Services (Infraestrutura e Deploy)
 
-O frontend Next.js é hospedado na **Vercel**, e o backend FastAPI na **Amazon Web Services**. Essa separação foi autorizada em orientação: a Vercel entrega SSR e Preview Deployments por pull request sem infraestrutura a manter, e a AWS concentra o que exige controle de arquitetura.
+O frontend Next.js é hospedado na **Vercel**, e o backend FastAPI na **Amazon Web Services**. Essa separação foi autorizada pelo orientador, com registro em ata (ADR-0002): a Vercel entrega SSR sem infraestrutura a manter, e a AWS concentra o que exige controle de arquitetura. A integração Git da Vercel está desligada em todas as branches (`frontend/vercel.json`): pull request não publica nada, e o frontend só é publicado pelo pipeline (ADR-0030).
 
-O backend roda em **ECS Fargate** (`sa-east-1`; desde o ADR-0031, `us-east-2`), atrás de um **Application Load Balancer** com certificado do **ACM**. O banco PostgreSQL é provisionado no **Amazon RDS** (`db.t4g.micro`), em sub-rede privada e sem endereço público, acessível apenas pelo security group da aplicação. As imagens de look ficam em um bucket **S3** privado, servidas por URL pré-assinada. Segredos vivem no **AWS Secrets Manager** e são resolvidos em tempo de execução pela task definition — nunca em variável de ambiente em texto plano.
+O backend roda em **ECS Fargate**, na região `us-east-2` (Ohio, [ADR-0031](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0031-conta-nova-em-ohio-com-chave-de-deploy.md)), atrás de um **Application Load Balancer** com certificado do **ACM**. O banco PostgreSQL é provisionado no **Amazon RDS** (`db.t4g.micro`), em sub-rede privada e sem endereço público, acessível apenas pelo security group da aplicação. As fotos de look e de peça ficam em um bucket **S3** privado, servidas por URL pré-assinada. Segredos vivem no **AWS Secrets Manager** e são resolvidos em tempo de execução pela task definition — nunca em variável de ambiente em texto plano.
 
 Toda essa infraestrutura é descrita em **Terraform**, versionada no repositório em `infra/`: mudança de infraestrutura é mudança de código e entra por pull request, com `terraform validate` no pipeline. O `apply` é sempre manual e com aval, porque cria recurso que gera custo.
 
@@ -1351,15 +1476,15 @@ A escolha por serviços gerenciados em vez de uma instância administrada à mã
 | Frontend | Next.js (React) | React + Vite (SPA) | SSR para feed público e indexabilidade |
 | Backend | FastAPI (Python) | Flask (Python) | Tipagem nativa, async, validação integrada |
 | Banco de dados | PostgreSQL (Amazon RDS) | MongoDB | Esquema relacional estável, integridade referencial |
-| IA | Google Gemini API | DALL-E (OpenAI) | Ecossistema Python, custo operacional do MVP |
+| IA | Google Gemini pelo Vertex AI (REST, sem SDK; ADR-0028) | DALL-E (OpenAI) | Ecossistema Python, custo operacional do MVP |
 | Pagamentos | Stripe | PagSeguro / Mercado Pago | Suporte maduro a assinaturas recorrentes |
 | Autenticação | JWT + bcrypt | Sessões em banco | Stateless, sem necessidade de serviço de sessão |
 | Repositório | GitHub (monorepo) | Polyrepo | Time único, sincronização simplificada |
 | CI/CD | GitHub Actions | Jenkins | Integrado ao repositório, sem infraestrutura adicional |
 | Qualidade | SonarCloud | SonarQube (self-hosted) | Análise automática integrada ao PR sem setup de servidor |
-| Product Analytics | ClickTracker customizado | Rastreamento de eventos sem construir infraestrutura própria |
-| Monitoramento | Prometheus + Grafana | Google Cloud Monitoring | Open-source, sem custo adicional, demonstra domínio técnico |
-| Hospedagem do frontend | Vercel | Servir pelo backend | SSR e Preview por PR sem infraestrutura a manter |
+| Product Analytics | Contagem de cliques própria (`ClickService` e rota `/r/[pieceId]`) | Ferramenta de terceiros, com rastreamento de eventos sem construir infraestrutura própria | O clique só conta com redirecionamento efetivo (RN08), sem depender de JavaScript no cliente (ADR-0022) |
+| Monitoramento | Prometheus (agente na task) + Grafana Cloud | Google Cloud Monitoring | Open-source, sem custo adicional, demonstra domínio técnico (ADR-0029) |
+| Hospedagem do frontend | Vercel | Servir pelo backend | SSR sem infraestrutura a manter; deploy só pelo pipeline, via Vercel CLI (ADR-0030) |
 | Hospedagem do backend | AWS ECS Fargate + ALB | EC2 administrada à mão · Railway | Sem servidor para administrar, e controle de arquitetura preservado (ADR-0002) |
 | Banco em produção | AWS RDS `db.t4g.micro` | Postgres em container na própria instância | Backup e recuperação gerenciados, em sub-rede privada |
 | Provisionamento | Terraform versionado | Console da AWS à mão | Infraestrutura revisável por PR e reproduzível |
@@ -1378,8 +1503,10 @@ Geral de Proteção de Dados (LGPD).
 
 O VesteAí utiliza autenticação baseada em tokens JWT. Após o login com
 e-mail e senha, o servidor emite um token assinado com prazo de expiração
-configurável. Esse token é enviado pelo frontend no header `Authorization`
-em todas as requisições que exigem autenticação.
+configurável. O navegador guarda esse token num cookie `httpOnly` de primeira
+parte, que nenhum script da página lê; o servidor Next lê o cookie e repassa o
+token à API como `Bearer`, no header `Authorization`, em todas as requisições
+que exigem autenticação (ADR-0011b).
 
 As senhas dos usuários são armazenadas exclusivamente como hash bcrypt —
 nenhuma senha em texto claro é persistida ou trafegada pelo sistema. O
@@ -1404,22 +1531,29 @@ medidas adotadas para mitigá-las:
 | Broken Access Control | Middleware de autenticação JWT em todos os endpoints protegidos; verificação de propriedade antes de editar ou remover recursos |
 | Cryptographic Failures | Senhas armazenadas com bcrypt; comunicação exclusivamente via HTTPS|
 | Injection | Queries executadas via SQLAlchemy com parâmetros — sem concatenação de SQL; validação de entrada via Pydantic no FastAPI |
-| Insecure Design | Separação entre frontend e backend; credenciais de API externas (Gemini, Stripe) acessadas exclusivamente pelo backend |
+| Insecure Design | Separação entre frontend e backend; credenciais de API externas (Vertex AI, Brevo, Safe Browsing, S3) acessadas exclusivamente pelo backend |
 | Security Misconfiguration | Segredos no AWS Secrets Manager, resolvidos em tempo de execução e nunca em código nem em variável de ambiente em texto plano; RDS em sub-rede privada sem endereço público; bucket S3 privado; CORS restrito a uma única origem; cabeçalhos de resposta descritos abaixo |
-| Vulnerable Components | Dependências com versões fixas em `requirements.txt` e `package-lock.json`, com atualizações propostas automaticamente e análise estática bloqueante no pipeline |
-| Server-Side Request Forgery (SSRF) | LinkValidator recusa esquema não-HTTP, `localhost`, endereços de metadados de nuvem e faixas de IP privadas antes de qualquer requisição a link de compra |
+| Vulnerable Components | Dependências com versões fixas em `requirements.txt` e `package-lock.json`, e actions do GitHub fixadas por SHA de commit no `ci.yml`; análise estática do SonarCloud a cada PR. Não há atualização automática de dependências |
+| Server-Side Request Forgery (SSRF) | O servidor nunca faz requisição ao link de compra. A única busca a endereço informado por usuário é a da foto de peça antiga com URL colada (`gemini.buscar_foto`, em `backend/app/clients/gemini.py`), que recusa host que não resolva só para IP público da internet — o que exclui faixas privadas, loopback e o endereço de metadados da nuvem — e não segue redirecionamento |
 | Identification and Authentication Failures | Limite de requisições nas rotas de autenticação (ver abaixo); token de recuperação de senha de uso único, com prazo e persistido apenas como hash; mensagem de erro idêntica para e-mail inexistente e senha incorreta, evitando enumeração de usuários; tokens anteriores invalidados quando a senha muda |
 | Security Logging and Monitoring Failures | Log estruturado em JSON com identificador de requisição propagável, sem senha, token, endereço IP ou e-mail completo |
 
 ### Limite de requisições nas rotas de autenticação
 
-As rotas de autenticação são as únicas expostas sem credencial, e por isso recebem um
-limite de requisições por endereço de origem. Os limites são calibrados pelo recurso que
-cada rota consome: `login` e `reset-password` aceitam 10 requisições por minuto, pois
-consomem processamento; `register` aceita 10 por hora; e `forgot-password` aceita apenas
-**3 por hora**, por ser a única que consome uma cota diária e finita de envio de e-mail —
-sem esse limite, um laço automatizado esgotaria a cota do dia e deixaria usuários
-legítimos sem recuperação de conta.
+As rotas de autenticação são expostas sem credencial e recebem um limite de requisições
+por endereço de origem. Não são as únicas públicas: feed, perfil, clique e contato também
+dispensam credencial (RN03). Os limites são calibrados pelo recurso que cada rota
+consome: `login` e `reset-password` aceitam 10 requisições por minuto, pois consomem
+processamento; `register` aceita 10 por hora; e `forgot-password` aceita apenas
+**3 por hora**, porque consome uma cota diária e finita de envio de e-mail — sem esse
+limite, um laço automatizado esgotaria a cota do dia e deixaria usuários legítimos sem
+recuperação de conta.
+
+Fora da autenticação, há limite em `/contact` (3 por hora), que também dispara e-mail; na
+geração de imagem (10 por hora), porque cada geração consome cota paga; e no
+`DELETE /users/me` (5 por minuto), que confere senha. Os valores estão em
+`backend/app/core/rate_limit.py`. Além disso, um middleware recusa com 413, antes de
+ler, qualquer corpo declarado acima de 8 MB (`backend/app/core/tamanho_do_corpo.py`).
 
 O contador é mantido em memória do processo, decisão registrada em **ADR-0018** junto com
 a condição que a invalidaria. A identificação da origem considera que o balanceador
@@ -1464,7 +1598,7 @@ plataforma:
 | Senha (hash bcrypt) | Autenticação segura | Execução de contrato (Art. 7°, V) |
 | Avatar e bio | Personalização do perfil público | Consentimento (Art. 7°, I) |
 | Looks e peças publicados | Conteúdo da plataforma | Execução de contrato (Art. 7°, V) |
-| Cliques em links (com IP hash) | Métricas de desempenho para o creator | Legítimo interesse (Art. 7°, IX) |
+| Cliques em links (peça, look e horário; sem IP) | Métricas de desempenho para o creator | Legítimo interesse (Art. 7°, IX) |
 
 O VesteAí **não coleta** dados de cartão de crédito, dados bancários nem
 informações de compra — todas as transações financeiras ocorrem nas lojas
@@ -1472,31 +1606,40 @@ externas ou no ambiente seguro do Stripe.
 
 ### Armazenamento
 
-Os dados são armazenados no PostgreSQL hospedado em ambiente de produção
-com acesso restrito. O endereço IP dos visitantes que clicam em links de
-compra é armazenado exclusivamente como hash SHA-256 — o IP bruto nunca
-é persistido, minimizando a retenção de dado pessoal identificável.
+Os dados ficam na AWS, na região `us-east-2` (Ohio, Estados Unidos): o PostgreSQL
+no RDS, em sub-rede privada e com acesso restrito, e as fotos no S3 privado. Os
+operadores são a AWS (API, banco e imagens), a Vercel (hospedagem do site), a Brevo
+(e-mails) e o Google (geração de imagem e consulta de links), descritos na política
+de privacidade em https://vesteai.site/privacidade. A hospedagem nos Estados Unidos
+é transferência internacional de dados (LGPD, art. 33), registrada no
+[ADR-0031](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0031-conta-nova-em-ohio-com-chave-de-deploy.md);
+como o próprio ADR registra, a hipótese do art. 33 aplicável precisa ser validada.
+
+O endereço IP dos visitantes que clicam em links de compra **não é coletado**: a
+coluna `clicks.ip_hash` existe no esquema e fica sempre nula (ADR-0022).
 
 ### Direitos do titular
 
 O usuário pode, a qualquer momento:
 
-- **Acessar** seus dados exportando o conteúdo do seu perfil
-- **Corrigir** nome, e-mail, avatar e bio nas configurações de perfil
+- **Acessar** e levar seus dados pelo botão "Baixar meus dados" nas
+  configurações (`GET /users/me/export`)
+- **Corrigir** nome, @handle e bio nas configurações; e-mail e avatar não se
+  alteram por lá
 - **Excluir** sua conta, o que remove permanentemente todos os seus dados
   pessoais e looks publicados do banco de dados (exclusão em cascata via
   `ON DELETE CASCADE` no esquema relacional)
 
-Solicitações de direitos do titular podem ser feitas diretamente pelo
-e-mail de contato da plataforma. O prazo de resposta é de até 15 dias
-corridos, conforme previsto na LGPD.
+Os demais pedidos de direitos do titular entram pelo formulário de contato da
+política de privacidade. O prazo de resposta é de até 15 dias corridos,
+conforme previsto na LGPD.
 
 ### Retenção de dados
 
 Os dados do usuário são mantidos enquanto a conta estiver ativa. Após a
 exclusão da conta, todos os dados pessoais são removidos imediatamente.
-Registros de cliques anonimizados (sem vínculo com usuário identificável)
-podem ser mantidos para fins estatísticos agregados.
+Os cliques não identificam quem clicou e são apagados junto com o look a que
+pertencem, e portanto com a conta de quem o publicou (ADR-0022).
 
 ---
 
@@ -1533,7 +1676,7 @@ segundo semestre de 2026, com entrega e apresentação no Demo Day.
 | M10 | Frontend: feed de looks, tela de detalhes e carrinho | Setembro 2026 |
 | M11 | Frontend: editor de looks, painel do creator e autenticação | Outubro 2026 |
 | M12 | Integração Stripe (assinatura Pro) e testes de integração | Outubro 2026 |
-| M13 | Testes unitários (75% backend, 25% frontend), Prometheus + Grafana | Novembro 2026 |
+| M13 | Testes unitários (75% backend, 25% frontend), Prometheus + Grafana Cloud (ADR-0029) | Novembro 2026 |
 | M14 | Deploy em produção na AWS (ECS Fargate), validação com usuários reais e ajustes finais | Novembro 2026 |
 | M15 | Demo Day — apresentação do produto funcional | Dezembro 2026 |
 
@@ -1550,7 +1693,7 @@ forem atendidos simultaneamente:
 - Cobertura mínima de 25% de testes unitários no frontend
 - Pipeline CI/CD ativo com execução automática de testes a cada push
 - SonarCloud sem issues críticos de segurança ou qualidade
-- Monitoramento configurado (Prometheus + Grafana) em produção
+- Monitoramento configurado em produção (Prometheus em modo agente na task da API, Grafana Cloud)
 - Aplicação acessível publicamente por HTTPS em domínio próprio, servida por ECS Fargate atrás de ALB
 - Pelo menos 5 looks publicados por criadores reais antes do Demo Day
 - Pelo menos 1 clique em link de compra registrado por look publicado
@@ -1567,45 +1710,49 @@ gerenciado, sem instância a administrar.
 - Cluster **ECS** e task definition apontando para essa imagem
 - **ALB** com certificado do **ACM** e redirecionamento de HTTP para HTTPS
 - **RDS PostgreSQL** (`db.t4g.micro`) em sub-rede privada
-- Segredos no **AWS Secrets Manager** (`DATABASE_URL`, `JWT_SECRET`, `BREVO_API_KEY`),
-  referenciados no campo `secrets` da task definition e resolvidos em tempo de execução
-- **Role de IAM assumida por OIDC**, que autoriza o GitHub Actions a publicar no ECR e a
-  solicitar deployment ao ECS. Nenhuma chave estática da AWS existe no repositório: a
-  credencial é temporária e expira em minutos
+- Segredos no **AWS Secrets Manager**, referenciados no campo `secrets` da task definition
+  e resolvidos em tempo de execução: `DATABASE_URL`, `JWT_SECRET`, `BREVO_API_KEY`,
+  `CONTACT_DESTINATION`, `GEMINI_API_KEY` e `SAFE_BROWSING_API_KEY` no container da API, e
+  o token do Grafana Cloud (`REMOTE_WRITE_TOKEN`) no container do Prometheus
+- **Usuário IAM `vesteai-github-deploy`**, só do pipeline, com política mínima para
+  publicar no ECR, registrar revisão da task, rodar a migration e trocar o service. A
+  chave dele é criada no console, nunca pelo Terraform, e fica só nos segredos do ambiente
+  `production` do GitHub, que exige aprovação e aceita só a `main`. Não há credencial
+  temporária porque a conta proíbe criar provedor de identidade federada
+  ([ADR-0031](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0031-conta-nova-em-ohio-com-chave-de-deploy.md))
 
-**Pipeline do backend (GitHub Actions, a cada merge na branch de produção):**
-1. Executa lint e a suíte de testes contra um PostgreSQL real, com limiar de cobertura
-2. Executa análise estática no SonarCloud, com Quality Gate bloqueante
-3. Valida a infraestrutura (`terraform fmt` e `terraform validate`)
-4. Constrói a imagem Docker da API e a publica no ECR, marcada com o SHA do commit
-5. Registra uma nova revisão da task definition e **solicita um novo deployment ao ECS**,
-   que substitui as tarefas de forma gradual
-6. Executa *smoke test* na URL pública
+**Pipeline (GitHub Actions, `ci.yml`).** A cada push e pull request para `dev` e `main`
+rodam lint e testes do backend contra PostgreSQL real, com limiar de cobertura; lint,
+testes e build do frontend; `terraform fmt` e `terraform validate`; a checagem dos links
+da wiki; e a análise do SonarCloud, cujo resultado aparece no PR e da qual o deploy não
+depende. Pull request nunca publica. Passadas as checagens
+([ADR-0030](https://github.com/kalebefukuda/veste-ai/blob/dev/docs/adr/0030-deploy-pelo-pipeline.md)):
 
-**Pipeline do frontend:** o deploy automático da Vercel para produção está desativado de
-forma versionada em `frontend/vercel.json` — a decisão fica no repositório e aparece no
-diff, em vez de num interruptor de painel. Cada pull request recebe um **Preview
-Deployment**, que já funciona e serve como ambiente de validação do frontend. A promoção
-para produção passará a partir do pipeline quando o job de deploy existir.
+1. **Push na `dev`:** o frontend é publicado como staging pelo Vercel CLI.
+2. **Push na `main`, API:** com aprovação no ambiente `production`, o job envia ao ECR uma
+   imagem com a tag do commit, registra uma nova revisão da task com ela, roda as
+   migrations numa task avulsa com essa revisão, troca o service, espera ele estabilizar e
+   confere o `/health`. Se a migration falhar, o service segue na versão anterior.
+3. **Push na `main`, frontend:** depois da API, com nova aprovação, o frontend vai para
+   produção pelo Vercel CLI. A integração Git da Vercel está desligada em todas as
+   branches (`frontend/vercel.json`).
+
+O job da API só roda com a variável `API_DEPLOY_ENABLED` em `true`; sem ela, fica pulado e
+o frontend segue sozinho.
 
 **Rollback:** como cada imagem é marcada com o SHA do commit e cada deployment gera uma
 revisão da task definition, voltar atrás é solicitar deployment da revisão anterior — sem
-rebuild e sem acesso a servidor.
+rebuild e sem acesso a servidor. No frontend, promove-se um deploy anterior na Vercel ou
+roda-se o pipeline de novo a partir de um commit anterior.
 
-**Migrações de banco** são executadas como passo do pipeline, nunca à mão.
+**Migrações de banco** são executadas pelo pipeline, numa task avulsa, nunca à mão.
 
 > Nenhuma etapa deste processo envolve conectar-se a uma máquina. Essa é uma
 > característica do desenho, não uma recomendação: não existe instância à qual se
 > conectar.
 
-**Estado de implementação em 08/09/2026.** Os passos 1 a 3 estão implementados e rodam a
-cada pull request. Os passos 4 a 6 — publicação da imagem no ECR, deployment ao ECS e
-*smoke test* — **ainda não existem**: dependem da role de OIDC, que por sua vez depende
-do primeiro provisionamento da infraestrutura. Toda a infraestrutura está descrita em
-Terraform e validada no pipeline, mas nada foi aplicado, porque `apply` cria recurso que
-gera custo sobre um crédito finito. Até que esses passos existam, não há ambiente de
-produção — e este parágrafo é o registro disso, para que o documento não afirme uma
-automação que ainda não roda.
+Variáveis, ambientes, ordem do primeiro provisionamento e monitoramento estão em
+[[Deploy-e-infraestrutura]].
 
 ---
 
@@ -1664,14 +1811,18 @@ automação que ainda não roda.
 - **SQLAlchemy** — The Python SQL Toolkit and Object Relational Mapper.
   Disponível em: https://docs.sqlalchemy.org
 
-- **Google Gemini API** — Documentação oficial da API de geração de imagem.
-  Disponível em: https://ai.google.dev/docs
+- **Google Gemini no Vertex AI** — Documentação oficial da IA generativa no Vertex AI,
+  pelo qual a geração de imagem é chamada (ADR-0028).
+  Disponível em: https://cloud.google.com/vertex-ai/generative-ai/docs
 
 - **Stripe** — Documentação de assinaturas recorrentes e webhooks.
   Disponível em: https://stripe.com/docs/billing/subscriptions/overview
 
-- **bcrypt** — Adaptive password hashing for Python (passlib).
-  Disponível em: https://passlib.readthedocs.io
+- **bcrypt** — Hash de senhas para Python, usado direto, sem camada intermediária (ADR-0015).
+  Disponível em: https://pypi.org/project/bcrypt/
+
+- **PyJWT** — Assinatura e validação de JSON Web Tokens em Python (ADR-0015).
+  Disponível em: https://pyjwt.readthedocs.io
 
 ---
 
@@ -1711,7 +1862,7 @@ O código-fonte, a documentação e todos os assets da RFC estão
 disponíveis no repositório oficial do projeto:
 
 - **Repositório:** https://github.com/kalebefukuda/veste-ai
-- **Branch da RFC:** `docs/rfc`
+- **RFC:** `docs/wiki/RFC-VesteAi.md` na branch `dev`, publicado nesta wiki pelo pipeline
 - **Pasta de assets:** `docs/assets/`
 
 ---
@@ -1726,7 +1877,7 @@ interface final.
 **Stack:** Next.js + Tailwind CSS
 **Paleta:** `#8B5CF6` (purple), `#C4A8FF` (purple-light), `#F472B6` (rose), `#1E1B4B` (navy)
 
-![Landing Page VesteAí](https://raw.githubusercontent.com/kalebefukuda/veste-ai/docs/rfc/docs/assets/lp-veste-ai.png)
+![Landing Page VesteAí](https://raw.githubusercontent.com/kalebefukuda/veste-ai/dev/docs/assets/lp-veste-ai.png)
 
 > A landing page não representa o design final da aplicação — é uma
 > referência de identidade visual e proposta de valor do produto.
