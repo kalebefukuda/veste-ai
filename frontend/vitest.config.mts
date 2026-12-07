@@ -13,7 +13,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["app/**", "components/**", "lib/**"],
-      exclude: ["app/**/layout.tsx", "**/*.d.ts"],
+      exclude: ["**/*.d.ts"],
       reporter: ["text", "lcov"],
     },
   },
