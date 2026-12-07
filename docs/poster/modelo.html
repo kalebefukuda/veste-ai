@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pôster VesteAí</title>
+<style>
+  @page { size: 841mm 1189mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 841mm; height: 1189mm; background: #fff; }
+  body {
+    font-family: Arial, Helvetica, sans-serif; color: #111;
+    font-size: 27pt; line-height: 1.31; position: relative; overflow: hidden;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .topo { height: 6mm; background: #111; }
+  header {
+    height: 158mm; display: grid; grid-template-columns: 228mm 1fr;
+    align-items: center; padding: 0 26mm 0 24mm;
+  }
+  header img { width: 214mm; height: auto; }
+  .identificacao { text-align: center; }
+  h1 { color: #C00000; font-size: 82pt; line-height: 1.08; font-weight: 700; text-transform: uppercase; }
+  .autor { margin-top: 5mm; font-size: 42pt; font-weight: 700; font-style: italic; }
+  .email { font-size: 34pt; font-weight: 700; font-style: italic; color: #1A2FA0; }
+  .curso { font-size: 29pt; font-weight: 700; font-style: italic; color: #C00000; }
+  .faixa { height: 9mm; background: #C00000; }
+  .rodape { position: absolute; left: 0; right: 0; bottom: 0; height: 14mm; background: #C00000; }
+
+  main { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24mm; padding: 13mm 26mm 0; }
+  h2 { color: #C00000; font-size: 46pt; font-weight: 700; text-align: center; margin: 0 0 5mm; }
+  section + section { margin-top: 7mm; }
+  p { text-align: justify; hyphens: auto; }
+  p + p { margin-top: 4mm; }
+  figure { margin: 5mm 0 6mm; }
+  figcaption { text-align: center; font-size: 21pt; margin-bottom: 4mm; }
+  figure svg { display: block; width: 100%; height: auto; }
+
+  .navegador { border-radius: 4mm; overflow: hidden; border: 0.8mm solid #cfcfd4; }
+  .navegador .barra { height: 13mm; background: #f1f1f3; display: flex; align-items: center; gap: 2.4mm; padding: 0 5mm; border-bottom: 0.6mm solid #e2e2e6; }
+  .navegador .barra i { width: 4mm; height: 4mm; border-radius: 50%; display: block; }
+  .navegador .barra span { margin-left: 6mm; flex: 1; height: 7mm; border-radius: 4mm; background: #fff; font-size: 15pt; color: #666; display: flex; align-items: center; padding-left: 5mm; }
+  .navegador img { display: block; width: 100%; height: auto; }
+
+  .qrs { display: flex; justify-content: center; gap: 14mm; align-items: flex-end; }
+  .qr { text-align: center; }
+  .qr img { width: 84mm; height: auto; image-rendering: pixelated; display: block; margin: 0 auto; }
+  .qr.principal img { width: 130mm; }
+  .url { hyphens: none; white-space: nowrap; }
+  .qr b { display: block; font-size: 28pt; margin-top: 2mm; }
+  .qr span { display: block; font-size: 19pt; color: #444; }
+
+  .referencias p { text-align: left; font-size: 23pt; line-height: 1.25; }
+  .referencias p + p { margin-top: 3.5mm; }
+</style>
+</head>
+<body>
+<div class="topo"></div>
+<header>
+  <img src="assets/logo-catolica.jpg" alt="Católica de Santa Catarina — Centro Universitário">
+  <div class="identificacao">
+    <h1>VesteAí: vitrine de looks com<br>links de compra centralizados</h1>
+    <div class="autor">Kalebe Fukuda de Oliveira</div>
+    <div class="email">kalebe.fukuda@catolicasc.edu.br</div>
+    <div class="curso">Graduando do curso de Bacharelado em Engenharia de Software da Católica de SC</div>
+  </div>
+</header>
+<div class="faixa"></div>
+
+<main>
+  <div>
+    <section>
+      <h2>INTRODUÇÃO</h2>
+      <p>Instagram, TikTok e Pinterest são hoje a principal vitrine de moda, mas o caminho entre a inspiração e a
+      compra é manual: identificar cada peça, procurar loja por loja e, muitas vezes, desistir. Nos posts de looks,
+      os comentários se enchem de pedidos de link que ficam sem resposta, e quem monta o look não tem onde reunir
+      peças de lojas diferentes nem como saber se alguém se interessou.</p>
+      <p>Diante desse cenário, foi desenvolvido o VesteAí, uma plataforma web que centraliza a descoberta e a compra
+      de looks para o mercado brasileiro. O creator publica o look com o link de cada peça, o visitante vai direto à
+      loja, e cada clique vira métrica para quem montou. Não é um e-commerce: a compra acontece na loja externa, e o
+      VesteAí é a ponte entre a inspiração e a loja.</p>
+    </section>
+
+    <section>
+      <h2>DESENVOLVIMENTO</h2>
+      <p>O escopo partiu de conversas com cinco pessoas, entre consumidores de moda online e quem já divulga peças por
+      links de afiliado, que apontaram duas dores: encontrar onde comprar as peças vistas nas redes e reunir links de
+      lojas diferentes em um só lugar.</p>
+      <p>A plataforma contempla três fluxos principais de negócio: a descoberta pública de looks, com busca e filtro
+      por ocasião; a criação e publicação de looks pelo creator, com imagem gerada por IA a partir das fotos das
+      peças; e o redirecionamento para a loja, com o clique registrado como métrica.</p>
+      <p>A Figura 1 apresenta os principais casos de uso da aplicação, evidenciando a interação entre o visitante, o
+      creator e as funcionalidades disponibilizadas pelo sistema.</p>
+
+      <figure>
+        <figcaption>Figura 1 – Principais casos de uso da aplicação.</figcaption>
+        {{FIGURA_1}}
+      </figure>
+
+      <p>A aplicação utiliza Next.js, React, TypeScript e Tailwind no frontend, Python com FastAPI, SQLAlchemy e
+      Alembic no backend e PostgreSQL 16 como banco de dados. O backend separa rotas, serviços, repositórios e
+      integrações externas, e a geração de imagem usa o Vertex AI.</p>
+      <p>O desenvolvimento incorpora práticas de engenharia de software como TDD, versionamento com Git e GitHub no
+      fluxo de branch, dev e main com revisão por pull request, CI/CD com GitHub Actions, análise estática com
+      SonarCloud, infraestrutura como código com Terraform, decisões registradas em ADRs e monitoramento com
+      Prometheus e Grafana.</p>
+      <p>A Figura 2 apresenta a arquitetura da solução e suas etapas de desenvolvimento, integração contínua,
+      implantação, execução e monitoramento.</p>
+
+      <figure>
+        <figcaption>Figura 2 – Arquitetura da solução.</figcaption>
+        {{FIGURA_2}}
+      </figure>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>RESULTADOS</h2>
+      <p>O desenvolvimento do VesteAí resultou em uma plataforma em produção em <span class="url">vesteai.site</span>, com feed público, busca
+      e filtro por ocasião, detalhe do look com o total das peças, editor com geração de imagem por IA, favoritos,
+      perfil público e métricas de clique por peça.</p>
+      <p>O feed reúne looks de diferentes creators nas seis ocasiões da plataforma, montados com peças reais de lojas
+      brasileiras como Renner, C&amp;A, Zara e Mercado Livre, cada uma com o link de compra da própria loja.</p>
+      <p>A Figura 3 apresenta a interface da aplicação desenvolvida.</p>
+
+      <figure>
+        <figcaption>Figura 3 – Interface do VesteAí.</figcaption>
+        <div class="navegador">
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>vesteai.site/feed</span></div>
+          <img src="assets/tela-feed.png" alt="Feed do VesteAí com busca, filtro por ocasião e looks publicados">
+        </div>
+      </figure>
+
+      <p>A qualidade do software foi avaliada por testes automatizados de unidade e de integração, escritos antes da
+      implementação, com pytest contra um PostgreSQL real e Vitest com Testing Library; cada regra de negócio tem um
+      teste com o seu código no nome. A análise estática com SonarCloud aprovou o quality gate.</p>
+      <p>As metas de cobertura da disciplina, de 75% no backend e 25% no frontend, foram superadas, com 98% e 92%. O
+      deploy só sai do pipeline, com aprovação para produção, e o painel no Grafana acompanha requisições, erros,
+      tempo de resposta e cliques.</p>
+      <p>A Figura 4 disponibiliza o acesso à aplicação por meio de QR Code.</p>
+
+      <figure>
+        <figcaption>Figura 4 – QR Code para acesso à aplicação.</figcaption>
+        <div class="qrs">
+          <div class="qr principal"><img src="assets/qr-aplicacao.png" alt="QR Code para vesteai.site"><b class="url">vesteai.site</b></div>
+        </div>
+      </figure>
+    </section>
+
+    <section>
+      <h2>CONCLUSÕES</h2>
+      <p>O VesteAí demonstrou que é possível levar da inspiração à loja em um clique, dando ao creator um lugar para
+      reunir peças de lojas diferentes e a métrica do interesse que cada uma desperta.</p>
+      <p>A aplicação de práticas de engenharia de software proporcionou uma solução testada, observável e implantada de
+      forma automatizada. Ficam como evolução a assinatura Pro, um carrinho entre looks e um painel de métricas
+      dedicado.</p>
+    </section>
+
+    <section class="referencias">
+      <h2>REFERÊNCIAS</h2>
+      <p>CATÓLICA SC. The Portfolio Playbook: Diretrizes de Portfólio – Web Apps.</p>
+      <p>BRASIL. Lei nº 13.709/2018. Lei Geral de Proteção de Dados Pessoais (LGPD).</p>
+      <p>BROWN, Simon. The C4 model for visualising software architecture. Disponível em: c4model.com.</p>
+      <p>OWASP FOUNDATION. OWASP Top 10. Disponível em: owasp.org.</p>
+      <p>FASTAPI. Documentação oficial. Disponível em: fastapi.tiangolo.com.</p>
+      <p>VERCEL. Next.js Documentation. Disponível em: nextjs.org/docs.</p>
+      <p>GOOGLE CLOUD. Vertex AI Documentation. Disponível em: cloud.google.com/vertex-ai.</p>
+      <p>AMAZON WEB SERVICES. AWS Documentation. Disponível em: docs.aws.amazon.com.</p>
+    </section>
+  </div>
+</main>
+
+<div class="rodape"></div>
+</body>
+</html>
