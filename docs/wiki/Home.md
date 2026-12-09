@@ -4,7 +4,7 @@
 > pela interface do GitHub não serve: o próximo sync sobrescreve. Abra um PR alterando
 > `docs/wiki/`.
 
-Plataforma web de curadoria de looks com links de compra centralizados. O **creator**
+Plataforma web que funciona como vitrine de looks, com links de compra centralizados. O **creator**
 monta um look, adiciona cada peça com o respectivo link de compra e publica; o
 **consumer** navega pelo feed, junta peças de vários looks num carrinho e é
 redirecionado para as lojas — com o clique registrado para alimentar as métricas do
