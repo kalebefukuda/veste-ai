@@ -44,10 +44,15 @@
   .qrs { display: flex; justify-content: center; gap: 14mm; align-items: flex-end; }
   .qr { text-align: center; }
   .qr img { width: 84mm; height: auto; image-rendering: pixelated; display: block; margin: 0 auto; }
-  .qr.principal img { width: 130mm; }
+  .qr.principal img { width: 105mm; }
   .url { hyphens: none; white-space: nowrap; }
   .qr b { display: block; font-size: 28pt; margin-top: 2mm; }
   .qr span { display: block; font-size: 19pt; color: #444; }
+
+  .indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin: 1mm 0 7mm; }
+  .indicador { background: #FBF3F3; border: 0.7mm solid #EBCFCF; border-radius: 4mm; padding: 5mm 3mm 4.5mm; text-align: center; }
+  .indicador b { display: block; color: #C00000; font-size: 60pt; line-height: 1; }
+  .indicador span { display: block; margin-top: 3mm; font-size: 18pt; line-height: 1.2; color: #333; }
 
   .referencias p { text-align: left; font-size: 23pt; line-height: 1.25; }
   .referencias p + p { margin-top: 3.5mm; }
@@ -171,12 +176,16 @@
   <div>
     <section>
       <h2>RESULTADOS</h2>
+      <div class="indicadores">
+        <div class="indicador"><b>606</b><span>testes automatizados</span></div>
+        <div class="indicador"><b>93,2%</b><span>do código coberto pelos testes</span></div>
+        <div class="indicador"><b>A</b><span>nota máxima em segurança e qualidade</span></div>
+      </div>
       <p>O desenvolvimento do VesteAí resultou em uma plataforma em produção em <span class="url">vesteai.site</span>, com feed público, busca
       e filtro por ocasião, detalhe do look com o total das peças, editor com geração de imagem por IA, favoritos,
       perfil público e métricas de clique por peça.</p>
       <p>O feed reúne looks de diferentes creators nas seis ocasiões da plataforma, montados com peças reais de lojas
-      brasileiras como Renner, C&amp;A, Zara e Mercado Livre, cada uma com o link de compra da própria loja.</p>
-      <p>A Figura 3 apresenta a interface da aplicação desenvolvida.</p>
+      brasileiras como Renner, C&amp;A, Zara e Mercado Livre, cada uma com o link de compra da loja. A Figura 3 apresenta a interface da aplicação.</p>
 
       <figure>
         <figcaption>Figura 3 – Interface do VesteAí.</figcaption>
@@ -186,11 +195,11 @@
         </div>
       </figure>
 
-      <p>A qualidade do software foi avaliada por testes automatizados de unidade e de integração, escritos antes da
-      implementação, com pytest contra um PostgreSQL real e Vitest com Testing Library; cada regra de negócio tem um
-      teste com o seu código no nome. A análise estática com SonarCloud aprovou o quality gate.</p>
-      <p>As metas de cobertura da disciplina, de 75% no backend e 25% no frontend, foram superadas, com 98% e 92%. O
-      deploy só sai do pipeline, com aprovação para produção, e o painel no Grafana acompanha requisições, erros,
+      <p>Os testes foram escritos antes da implementação: 329 no backend, com pytest contra um PostgreSQL real, e 277
+      no frontend, com Vitest e Testing Library. A cobertura chegou a 98% e 91%, acima das metas de 75% e 25% da
+      disciplina, e cada regra de negócio tem um teste com o seu código no nome. O SonarCloud aprovou o quality gate
+      com nota A em segurança, confiabilidade e manutenibilidade.</p>
+      <p>O deploy só sai do pipeline, com aprovação para produção, e o painel no Grafana acompanha requisições, erros,
       tempo de resposta e cliques.</p>
       <p>A Figura 4 disponibiliza o acesso à aplicação por meio de QR Code.</p>
 
