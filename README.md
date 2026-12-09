@@ -1,6 +1,6 @@
 # VesteAí
 
-**Curadoria de looks com os links de compra no mesmo lugar.** Quem monta o look (o
+**Vitrine de looks com os links de compra no mesmo lugar.** Quem monta o look (o
 *creator*) publica cada peça com o link da loja em que ela existe; quem se inspira (o
 *consumer*) abre o look e vai direto para a peça, sem precisar pedir o link nos
 comentários. Cada clique é contado e vira métrica para o creator.
