@@ -40,6 +40,9 @@
   .navegador .barra i { width: 4mm; height: 4mm; border-radius: 50%; display: block; }
   .navegador .barra span { margin-left: 6mm; flex: 1; height: 7mm; border-radius: 4mm; background: #fff; font-size: 15pt; color: #666; display: flex; align-items: center; padding-left: 5mm; }
   .navegador img { display: block; width: 100%; height: auto; }
+  .interface { display: grid; grid-template-columns: 1fr 135.8mm; gap: 6mm; align-items: start; }
+  .pilha { display: grid; gap: 6mm; }
+  .pilha .barra { height: 10mm; }
 
   .qrs { display: flex; justify-content: center; gap: 14mm; align-items: flex-end; }
   .qr { text-align: center; }
@@ -63,7 +66,7 @@
 <header>
   <img src="assets/logo-catolica.jpg" alt="Católica de Santa Catarina — Centro Universitário">
   <div class="identificacao">
-    <h1>VesteAí: vitrine de looks com<br>links de compra centralizados</h1>
+    <h1>VesteAí: da peça ao look com IA,<br>do look à loja em um clique</h1>
     <div class="autor">Kalebe Fukuda de Oliveira</div>
     <div class="email">kalebe.fukuda@catolicasc.edu.br</div>
     <div class="curso">Graduando do curso de Bacharelado em Engenharia de Software da Católica de SC</div>
@@ -184,14 +187,27 @@
       <p>O desenvolvimento do VesteAí resultou em uma plataforma em produção em <span class="url">vesteai.site</span>, com feed público, busca
       e filtro por ocasião, detalhe do look com o total das peças, editor com geração de imagem por IA, favoritos,
       perfil público e métricas de clique por peça.</p>
-      <p>O feed reúne looks de diferentes creators nas seis ocasiões da plataforma, montados com peças reais de lojas
-      brasileiras como Renner, C&amp;A, Zara e Mercado Livre, cada uma com o link de compra da loja. A Figura 3 apresenta a interface da aplicação.</p>
+      <p>O feed reúne looks de diferentes creators, montados com peças reais de lojas como Renner, C&amp;A, Zara e
+      Mercado Livre. No editor, o creator cadastra cada peça com foto e link de compra, e a IA gera a imagem do look a
+      partir dessas fotos, como mostra a Figura 3.</p>
 
       <figure>
-        <figcaption>Figura 3 – Interface do VesteAí.</figcaption>
-        <div class="navegador">
-          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>vesteai.site/feed</span></div>
-          <img src="assets/tela-feed.png" alt="Feed do VesteAí com busca, filtro por ocasião e looks publicados">
+        <figcaption>Figura 3 – Feed, criação do look e geração da imagem por IA.</figcaption>
+        <div class="interface">
+          <div class="navegador">
+            <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>vesteai.site/feed</span></div>
+            <img src="assets/tela-feed.jpg" alt="Feed do VesteAí com busca, filtro por ocasião e looks publicados">
+          </div>
+          <div class="pilha">
+            <div class="navegador">
+              <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>vesteai.site/looks</span></div>
+              <img src="assets/tela-editor.jpg" alt="Editor do look com a imagem gerada, a ocasião e as peças com loja, preço e cliques">
+            </div>
+            <div class="navegador">
+              <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>vesteai.site/looks</span></div>
+              <img src="assets/tela-gerador-ia.jpg" alt="Diálogo Gerar modelo com IA com as fotos das peças de referência e a escolha de modelo e cabelo">
+            </div>
+          </div>
         </div>
       </figure>
 
